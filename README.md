@@ -21,55 +21,63 @@ File name	Purpose
 logic_gates.v	Logic-gate RTL
 logic_gates_tb.v	All input combinations and VCD generation
  # Verilog  Program
-
+module basic_gates ( input wire a, input wire b,
+output wire y_and,
+output wire y_or, 
+output wire y_not );
+```
+assign y_and = a & b;   // AND gate
+assign y_or  = a | b;   // OR gate
+assign y_not = ~a;      // NOT gate (inverter)
+ ```
 # **Test Bench Program**
 
+```
+reg a, b;
+wire y_and, y_or, y_not;
 
+// Instantiate the design under test (DUT)
+basic_gates uut (
+    .a(a),
+    .b(b),
+    .y_and(y_and),
+    .y_or(y_or),
+    .y_not(y_not)
+);
 
+initial begin
+    // ---- VCD dump setup ----
+    $dumpfile("basic_gates.vcd");   // name of the VCD file to be generated
+    $dumpvars(0, tb2);               // dump all signals in this testbench hierarchy
 
- 
+    // ---- Apply all 4 input combinations ----
+    $monitor("Time=%0t a=%b b=%b | AND=%b OR=%b NOT(a)=%b", $time, a, b, y_and, y_or, y_not);
+
+    a = 0; b = 0; #10;
+    a = 0; b = 1; #10;
+    a = 1; b = 0; #10;
+    a = 1; b = 1; #10;
+
+    #10 $finish;
+
+ ```
 <img width="940" height="318" alt="image" src="https://github.com/user-attachments/assets/8a343bdb-ffb4-4aac-8b88-cf59eca374a8" />
 
 # Simulation Procedure
-STEP 1 – Open Terminal
-Open a terminal in the experiment folder.
-bash
 
-STEP 2 – Load Synopsys Environment
-source /synopsys/start.sh
+STEP 1 – Open Terminal Open a terminal in the experiment folder. bash
 
-STEP 3 – Compile Using VCS
-vcs logic_gates.v logic_gates_tb.v -full64
-If compilation is successful, VCS generates the simulation executable:
-simv
+STEP 2 – Load Synopsys Environment source /synopsys/start.sh
 
-STEP 4 – Run Simulation
-./simv
-The terminal displays the input combinations and corresponding output F.
-A VCD waveform file is also generated:
-exp1_boolean_min.vcd
+STEP 3 – Compile Using VCS vcs logic_gates.v logic_gates_tb.v -full64 If compilation is successful, VCS generates the simulation executable: simv
 
-STEP 5 – Open DVE
-dve -full64
-Other option
-dve -full64 &
-A DVE environment will open.
+STEP 4 – Run Simulation ./simv The terminal displays the input combinations and corresponding output F. A VCD waveform file is also generated: exp1_boolean_min.vcd
 
-DVE Waveform Verification
-In DVE:
-Open the testbench hierarchy.
-Locate the signals: 
-a
-b
-y_and
-y_or
-y_not
-Add the signals to the waveform window.
-Run/inspect the waveform.
-Verify that y_and = 1 only when a=1 AND b=1 — the single combination where both inputs are high.
-Verify that y_or = 1 whenever a=1 OR b=1 (any input high forces the output high).
-Verify that y_not is always the exact complement of a, regardless of b.
-The waveform should agree with the truth table.
+STEP 5 – Open DVE dve -full64 Other option dve -full64 & A DVE environment will open.
+
+DVE Waveform Verification In DVE: Open the testbench hierarchy. Locate the signals: a b y_and y_or y_not Add the signals to the waveform window. Run/inspect the waveform. Verify that y_and = 1 only when a=1 AND b=1 — the single combination where both inputs are high. Verify that y_or = 1 whenever a=1 OR b=1 (any input high forces the output high). Verify that y_not is always the exact complement of a, regardless of b. The waveform should agree with the truth table.
+
+
 # Expected Result
 The basic logic gates — AND, OR, and NOT — were realized using Verilog HDL:
 Y_AND = A.B
@@ -78,7 +86,9 @@ Y_NOT = A'
 The design was compiled and simulated using Synopsys VCS, and the functionality was verified using DVE waveform analysis, matching the expected truth table.
 Output
 # OUTPUT
+<img width="837" height="501" alt="image" src="https://github.com/user-attachments/assets/2809c913-75e4-4036-bb29-0631c13facdf" />
 
+<img width="833" height="497" alt="image" src="https://github.com/user-attachments/assets/46004675-5972-4f9a-afb1-44aa3f2b69f5" />
 
  
 # Viva-Voce Questions
